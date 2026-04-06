@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Oncológico · Visualització de Dades en Salut</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f5f9f6; --surface:#fff; --surface2:#edf4ef;
+    --ink:#1e2e24; --ink2:#5a7263;
+    --green-light:#7bbf8a; --green-mid:#4a9e5c; --green-dark:#2d6e3e;
+    --teal:#5b9fa8; --amber:#d4956a; --mauve:#9b7faa;
+    --border:#cee0d2; --radius:14px;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--ink); }
+  header {
+    background:linear-gradient(135deg,#2d5a3d 0%,#3d7a52 60%,#4a9e6a 100%);
+    color:white; padding:52px 52px 40px; position:relative; overflow:hidden;
+  }
+  header::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,#a8d5b5,#7bbf8a,#5b9fa8,#9b7faa);
+  }
+  .label { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:rgba(255,255,255,0.6); margin-bottom:14px; }
+  header h1 { font-family:'DM Serif Display',serif; font-size:clamp(26px,3.5vw,48px); font-weight:400; line-height:1.2; margin-bottom:16px; color:#c8ead0; }
+  header h1 em { font-style:italic; color:#e8f5ec; }
+  header p { color:rgba(255,255,255,0.72); font-size:14px; font-weight:300; max-width:580px; line-height:1.7; }
+  .stats-bar { background:var(--surface2); border-bottom:1px solid var(--border); padding:22px 52px; display:flex; gap:48px; flex-wrap:wrap; }
+  .stat { display:flex; flex-direction:column; gap:4px; }
+  .stat-value { font-family:'DM Serif Display',serif; font-size:26px; color:var(--green-dark); }
+  .stat-label { font-size:11px; text-transform:uppercase; letter-spacing:1.5px; color:var(--ink2); }
+  .main { padding:44px 52px; display:grid; grid-template-columns:1fr 1fr; gap:26px; max-width:1400px; margin:0 auto; }
+  .card { background:var(--surface); border-radius:var(--radius); padding:30px; border:1px solid var(--border); box-shadow:0 2px 12px rgba(45,110,62,0.06); }
+  .card.full { grid-column:1/-1; }
+  .card-header { margin-bottom:22px; }
+  .card-tag { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--green-mid); margin-bottom:7px; }
+  .card-title { font-family:'DM Serif Display',serif; font-size:20px; font-weight:400; line-height:1.3; color:var(--ink); margin-bottom:8px; }
+  .card-insight { font-size:13px; color:var(--ink2); line-height:1.65; padding:10px 14px; background:var(--surface2); border-left:3px solid var(--green-light); border-radius:0 6px 6px 0; margin-top:10px; }
+  .chart-wrap { position:relative; height:320px; }
+  .chart-wrap.short { height:260px; }
+  footer { background:var(--surface2); border-top:1px solid var(--border); padding:28px 52px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  footer .footer-text { font-size:11px; color:var(--ink2); text-align:center; line-height:1.6; }
+  footer img { max-width:700px; width:100%; opacity:0.9; }
+  @media(max-width:900px) {
+    .main { grid-template-columns:1fr; padding:24px; }
+    .card.full { grid-column:1; }
+    header { padding:32px 24px 28px; }
+    .stats-bar { padding:16px 24px; gap:24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="label">Microcredencial IA i BD en Salut · UAB / Hospital Parc Taulí</div>
+  <h1>Dashboard de <em>Pacients Oncològics</em></h1>
+  <p>Visualització de dades sintètiques sobre 10.000 registres clínics d'oncologia per a la presa de decisions basada en evidència. Eina: Python + Chart.js.</p>
+</header>
+
+<div class="stats-bar">
+  <div class="stat"><span class="stat-value">10.000</span><span class="stat-label">Registres totals</span></div>
+  <div class="stat"><span class="stat-value">26</span><span class="stat-label">Diagnòstics distints</span></div>
+  <div class="stat"><span class="stat-value">2020–2025</span><span class="stat-label">Període analitzat</span></div>
+  <div class="stat"><span class="stat-value">10</span><span class="stat-label">Països / Regions</span></div>
+  <div class="stat"><span class="stat-value">7</span><span class="stat-label">Nivells de gravetat</span></div>
+</div>
+
+<div class="main">
+
+  <div class="card full">
+    <div class="card-header">
+      <div class="card-tag">Epidemiologia · Comparació</div>
+      <div class="card-title">Top 10 diagnòstics oncològics per freqüència</div>
+      <div class="card-insight"><strong>Decisió clínica:</strong> El mieloma múltiple i el càncer colorectal amb metàstasi concentren la major càrrega assistencial. Justifica prioritzar recursos en hematologia i oncologia digestiva.</div>
+    </div>
+    <div class="chart-wrap"><canvas id="chart1"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-tag">Tendència temporal · Sèrie històrica</div>
+      <div class="card-title">Evolució de visites per tipus (2020–2025)</div>
+      <div class="card-insight">Les Consultes Externes mantenen el volum més estable. Els ingressos mostren menor variabilitat, fet que facilita la planificació de llits.</div>
+    </div>
+    <div class="chart-wrap"><canvas id="chart2"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-tag">Distribució · Comparació de grups</div>
+      <div class="card-title">Distribució de gravetat segons tipus de visita</div>
+      <div class="card-insight">Urgències concentra més casos Lleu-Moderat. Els Ingressos presenten una distribució més homogènia entre nivells de gravetat.</div>
+    </div>
+    <div class="chart-wrap"><canvas id="chart3"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-tag">Distribució · Durada de l'episodi</div>
+      <div class="card-title">Durada mediana de l'episodi per nivell de gravetat</div>
+      <div class="card-insight">La durada no augmenta linealment amb la gravetat. Els casos Greus i Crítics tenen medianes similars, indicant possibles protocols d'alta estandarditzats.</div>
+    </div>
+    <div class="chart-wrap short"><canvas id="chart4"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-tag">Geografia · Distribució territorial</div>
+      <div class="card-title">Volum de registres per regió</div>
+      <div class="card-insight">La distribució és uniforme entre regions. Colòmbia i Andalusia destaquen lleugerament, possiblement per una major cobertura del sistema de registre.</div>
+    </div>
+    <div class="chart-wrap"><canvas id="chart5"></canvas></div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-text">
+    Font: dades sintètiques generades amb <code>cancer.py</code> · Tasca T6 Visualització · Microcredencial en Intel·ligència Artificial i Big Data en Salut
+  </div>
+</footer>
+
+<script>
+const DATA = {"top10": {"labels": ["Carcinoma urotelial de vejiga", "Tumor de células germinales testiculares", "Cáncer de páncreas irresecable", "Tumor de Wilms", "Linfoma de Hodgkin", "Carcinoma de células renales", "Adenocarcinoma de pulmón - Estadio IIIB", "Melanoma maligno - Breslow grueso", "Cáncer colorrectal - Metástasis hepáticas", "Mieloma múltiple"], "values": [391, 392, 394, 395, 395, 398, 403, 408, 410, 417]}, "gravTipo": {"Ingreso": [474, 510, 455, 447, 465, 425, 464], "Consulta Externa": [488, 476, 486, 493, 474, 500, 496], "Urgencias": [463, 519, 474, 456, 463, 487, 485]}, "gravOrder": ["Leve", "Leve-Moderado", "Moderado", "Moderado-Grave", "Grave", "Crítico", "Muy Crítico"], "yearTipo": {"years": ["2020", "2021", "2022", "2023", "2024", "2025"], "ingreso": [552, 536, 568, 528, 519, 537], "consulta": [562, 562, 540, 608, 570, 571], "urgencias": [562, 543, 527, 575, 570, 570]}, "durMedians": {"Leve": 242, "Leve-Moderado": 247, "Moderado": 256, "Moderado-Grave": 247, "Grave": 255, "Crítico": 252, "Muy Crítico": 252}, "paises": {"labels": ["España - Galicia", "España - Madrid", "Perú - Lima", "Chile - Santiago", "España - Valencia", "México - Ciudad de México", "Argentina - Buenos Aires", "España - Barcelona", "España - Andalucía", "Colombia - Bogotá"], "values": [963, 977, 980, 992, 998, 1003, 1009, 1017, 1020, 1041]}};
+const baseFont = { family:'DM Sans', size:12 };
+Chart.defaults.font = baseFont;
+Chart.defaults.color = '#5a7263';
+
+const C = {
+  ingreso:  'rgba(155,127,170,0.75)',
+  consulta: 'rgba(91,159,168,0.75)',
+  urgencias:'rgba(212,149,106,0.75)',
+};
+const GRAV_COLORS = [
+  'rgba(123,191,138,0.8)','rgba(91,175,160,0.8)','rgba(107,158,196,0.8)',
+  'rgba(155,127,170,0.8)','rgba(212,149,106,0.8)','rgba(196,107,107,0.8)','rgba(150,80,80,0.85)',
+];
+const GREEN_RAMP = (i,n) => `rgba(45,110,62,${0.25+(i/(n-1))*0.65})`;
+const TEAL_RAMP  = (i,n) => `rgba(44,110,120,${0.25+(i/(n-1))*0.65})`;
+
+new Chart(document.getElementById('chart1'),{
+  type:'bar', data:{ labels:DATA.top10.labels, datasets:[{ data:DATA.top10.values, backgroundColor:DATA.top10.values.map((v,i)=>GREEN_RAMP(i,DATA.top10.values.length)), borderRadius:5, borderSkipped:false }] },
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:ctx=>` ${ctx.raw} registres` } } }, scales:{ x:{ grid:{ color:'rgba(0,0,0,0.04)' }, beginAtZero:true }, y:{ grid:{ display:false } } } }
+});
+new Chart(document.getElementById('chart2'),{
+  type:'line', data:{ labels:DATA.yearTipo.years, datasets:[
+    { label:'Ingrés', data:DATA.yearTipo.ingreso, borderColor:C.ingreso, backgroundColor:'rgba(155,127,170,0.07)', fill:true, tension:0.4, borderWidth:2.5, pointRadius:4 },
+    { label:'Consulta Externa', data:DATA.yearTipo.consulta, borderColor:C.consulta, backgroundColor:'rgba(91,159,168,0.07)', fill:true, tension:0.4, borderWidth:2.5, pointRadius:4 },
+    { label:'Urgències', data:DATA.yearTipo.urgencias, borderColor:C.urgencias, backgroundColor:'rgba(212,149,106,0.07)', fill:true, tension:0.4, borderWidth:2.5, pointRadius:4 },
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:12, padding:16 } } }, scales:{ y:{ grid:{ color:'rgba(0,0,0,0.04)' }, min:450 }, x:{ grid:{ display:false } } } }
+});
+new Chart(document.getElementById('chart3'),{
+  type:'bar', data:{ labels:DATA.gravOrder, datasets:[
+    { label:'Ingrés', data:DATA.gravTipo.Ingreso, backgroundColor:C.ingreso, borderRadius:3 },
+    { label:'Consulta Externa', data:DATA.gravTipo['Consulta Externa'], backgroundColor:C.consulta, borderRadius:3 },
+    { label:'Urgències', data:DATA.gravTipo.Urgencias, backgroundColor:C.urgencias, borderRadius:3 },
+  ]},
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:12, padding:16 } } }, scales:{ y:{ grid:{ color:'rgba(0,0,0,0.04)' } }, x:{ grid:{ display:false }, ticks:{ font:{ family:'DM Sans', size:10 } } } } }
+});
+new Chart(document.getElementById('chart4'),{
+  type:'bar', data:{ labels:DATA.gravOrder, datasets:[{ label:'Durada mediana (dies)', data:DATA.gravOrder.map(g=>DATA.durMedians[g]), backgroundColor:GRAV_COLORS, borderRadius:6, borderSkipped:false }] },
+  options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:ctx=>` ${ctx.raw} dies (mediana)` } } }, scales:{ y:{ grid:{ color:'rgba(0,0,0,0.04)' }, min:200 }, x:{ grid:{ display:false }, ticks:{ font:{ family:'DM Sans', size:10 } } } } }
+});
+new Chart(document.getElementById('chart5'),{
+  type:'bar', data:{ labels:DATA.paises.labels, datasets:[{ data:DATA.paises.values, backgroundColor:DATA.paises.values.map((v,i)=>TEAL_RAMP(i,DATA.paises.values.length)), borderRadius:4, borderSkipped:false }] },
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:ctx=>` ${ctx.raw} registres` } } }, scales:{ x:{ grid:{ color:'rgba(0,0,0,0.04)' }, min:900 }, y:{ grid:{ display:false } } } }
+});
+</script>
+</body>
+</html>
