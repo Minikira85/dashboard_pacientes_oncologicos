@@ -13,7 +13,7 @@ Visualización de 10.000 registros sintéticos de pacientes oncológicos generad
 - volución temporal** de visitas por tipo (2020–2025)
 - Distribución de gravedad** según tipo de visita
 - Duración mediana** del episodio por nivel de gravedad
-- istribución geográfica** por región
+- Distribución geográfica** por región
 
 ## Tecnologías
 - Python · Chart.js · HTML/CSS
