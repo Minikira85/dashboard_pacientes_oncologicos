@@ -1,24 +1,33 @@
-# Dashboard de Visualización de Pacientes Oncológicos
+# Oncology Patients Dashboard
 
-Dashboard interactivo desarrollado como parte de la Tarea T6 de la Microcredencial en Intel·ligència Artificial i Big Data en Salut (UAB / Hospital Parc Taulí).
+Interactive dashboard developed as part of Task T6 of the Microcredential in Artificial Intelligence and Big Data in Health at UAB / Hospital Parc Taulí.
 
-## Demo en vivo
-[Ver dashboard interactivo](https://minikira85.github.io/dashboard_pacientes_oncologicos/dashboard_oncologico.html)
+## Live demo
 
-## Descripción
-Visualización de 10.000 registros sintéticos de pacientes oncológicos generados con `cancer.py`, con el mismo formato que datos hospitalarios reales. El uso de datos sintéticos permite trabajar a escala sin las restricciones éticas y legales de los datos clínicos reales.
+[View interactive dashboard](https://minikira85.github.io/dashboard_pacientes_oncologicos/dashboard_oncologico.html)
 
-## Visualizaciones
-- Top 10 diagnósticos oncológicos** por frecuencia
-- volución temporal** de visitas por tipo (2020–2025)
-- Distribución de gravedad** según tipo de visita
-- Duración mediana** del episodio por nivel de gravedad
-- Distribución geográfica** por región
+## About the project
 
-## Tecnologías
-- Python · Chart.js · HTML/CSS
-- Google Colab para la ejecución del script
-- GitHub Pages para el despliegue
+This dashboard visualises 10,000 synthetic oncology patient records generated with `cancer.py`, using the same format as real hospital data. Synthetic data makes it possible to explore the dataset at scale without the ethical and legal constraints of real clinical records.
 
-## Contexto académico
-Microcredencial en IA i Big Data en Salut · UAB / Hospital Parc Taulí · 2026
+## Visualisations
+
+- Top 10 oncology diagnoses by frequency.
+- Time trend of visits by type (2020–2025).
+- Severity distribution by visit type.
+- Median episode duration by severity level.
+- Geographic distribution by region.
+
+## Technologies
+
+- Python
+- Chart.js
+- HTML/CSS
+- Google Colab for script execution
+- GitHub Pages for deployment
+
+## Academic context
+
+Microcredential in AI and Big Data in Health  
+UAB / Hospital Parc Taulí  
+2026
